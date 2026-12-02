@@ -1,0 +1,32 @@
+name: Gerar APK
+
+on:
+  push:
+    paths: ['BrasilWildLands.zip']
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descompactar o projeto
+        run: unzip -o BrasilWildLands.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Montar o APK
+        run: cd BrasilWildLands && gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BrasilWildLands-apk
+          path: BrasilWildLands/app/build/outputs/apk/debug/app-debug.apk
